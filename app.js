@@ -262,10 +262,12 @@ function deleteCard(id) {
   setTimeout(render, node ? 220 : 0);
 
   Promise.resolve(store.remove(id)).catch(console.error);
-  toast("Card deleted", {
+  toast(card.type === "note" ? "Note deleted" : "Card deleted", {
     actionLabel: "Undo",
+    duration: 10000,
     onAction: () => {
       state.cards.push(card);
+      if (card.type === "note") { state.selectedNoteId = card.id; state.noteOpen = true; }
       state.cards.sort(byOrder);
       saveNow(card);
       render();
@@ -393,7 +395,6 @@ el.main.addEventListener("click", async (e) => {
         break;
       }
       case "edit":
-        if (state.editingId !== card.id && !(await askPin("Enter PIN to edit"))) return;
         setEditing(state.editingId === card.id ? null : card.id);
         break;
       case "delete":
@@ -840,7 +841,7 @@ function renderEditor() {
     noteEditor.innerHTML = `<div class="ed__empty">Select a note, or tap + to create one.</div>`;
     return;
   }
-  const editing = state.editingId === note.id;
+  const editing = true; // notes are always editable; the PIN only guards deleting
   const tags = editing
     ? TAGS.map((t) => `<button type="button" class="badge badge--toggle${note.tags.includes(t) ? " is-on" : ""}" data-tag="${t}" data-ed-tag="${t}" aria-pressed="${note.tags.includes(t)}">${cap(t)}</button>`).join("")
     : note.tags.length
@@ -852,7 +853,6 @@ function renderEditor() {
       <button class="icon-btn ed__back" type="button" data-ed="back" aria-label="Back to notes">${icon("back", "icon")}</button>
       <span class="ed__spacer"></span>
       <button class="icon-btn" type="button" data-ed="pin" aria-pressed="${Boolean(note.pinned)}" aria-label="${note.pinned ? "Unpin" : "Pin to top"}">${icon("pin", "icon")}</button>
-      <button class="icon-btn" type="button" data-ed="edit" aria-pressed="${editing}" aria-label="${editing ? "Finish editing" : "Edit note"}">${icon(editing ? "check" : "edit", "icon")}</button>
       <button class="icon-btn" type="button" data-ed="info" aria-label="Note info">${icon("info", "icon")}</button>
       <button class="icon-btn" type="button" data-ed="delete" aria-label="Delete note">${icon("trash", "icon")}</button>
     </div>
@@ -913,19 +913,6 @@ noteEditor.addEventListener("click", async (e) => {
       break;
     case "pin":
       togglePin(note);
-      break;
-    case "edit":
-      if (state.editingId === note.id) {
-        state.editingId = null;
-        saveNow(note);
-        renderEditor();
-      } else {
-        if (!(await askPin("Enter PIN to edit"))) return;
-        releaseNoteEdit();
-        state.editingId = note.id;
-        renderEditor();
-        $("#ed-text")?.focus();
-      }
       break;
     case "info": {
       const fmt = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
