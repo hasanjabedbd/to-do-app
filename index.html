@@ -36,7 +36,7 @@
     <div class="topbar__row">
       <label class="search">
         <svg class="icon"><use href="#i-search"/></svg>
-        <input id="search-input" type="search" placeholder="Search notes and tasks" autocomplete="off" aria-label="Search">
+        <input id="search-input" type="search" name="stash-search" placeholder="Search notes and tasks" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" aria-label="Search">
         <button id="search-clear" class="search__clear" type="button" aria-label="Clear search" hidden>
           <svg class="icon icon--sm"><use href="#i-close"/></svg>
         </button>
@@ -186,7 +186,7 @@
   <div id="pin" class="pin" hidden>
     <div class="pin__card" role="dialog" aria-modal="true" aria-labelledby="pin-msg">
       <p id="pin-msg" class="pin__msg">Enter PIN</p>
-      <input id="pin-input" class="pin__input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+      <input id="pin-input" class="pin__input" type="text" name="pin-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" aria-label="PIN">
       <p id="pin-error" class="pin__err" role="alert"></p>
       <div class="pin__btns">
         <button id="pin-cancel" class="pin__btn" type="button">Cancel</button>

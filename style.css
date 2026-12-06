@@ -619,3 +619,6 @@ body.is-dragging-cards { user-select: none; -webkit-user-select: none; }
   .notes-split .notes-editor, .notes-split.is-open .notes-editor { display: flex; }
   .ed__back { display: none; }
 }
+
+/* PIN dots without type="password" (stops the browser from offering saved logins) */
+.pin__input { -webkit-text-security: disc; text-security: disc; }
