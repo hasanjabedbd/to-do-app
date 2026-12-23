@@ -597,6 +597,39 @@ function toast(message, { actionLabel, onAction, duration } = {}) {
 /* ==========================================================================
    Google sign-in gate
    ========================================================================== */
+function showUnauthorizedDomain(errBox) {
+  const host = location.hostname;
+  errBox.replaceChildren();
+
+  const msg = document.createElement("span");
+  msg.textContent = "This domain is not authorized in Firebase Auth yet. Add it in Firebase Console → Authentication → Settings → Authorized domains:";
+
+  const code = document.createElement("code");
+  code.className = "login__domain";
+  code.textContent = host;
+
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "login__copy";
+  copyBtn.textContent = "Copy domain";
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(host);
+      copyBtn.textContent = "Copied!";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      copyBtn.textContent = "Selected — press Ctrl/Cmd+C";
+    }
+    setTimeout(() => { copyBtn.textContent = "Copy domain"; }, 2200);
+  });
+
+  errBox.append(msg, code, copyBtn);
+}
+
 function requireLogin() {
   const overlay = $("#login");
   const btn = $("#login-btn");
@@ -612,8 +645,18 @@ function requireLogin() {
         overlay.hidden = true;
         resolve();
       } catch (err) {
-        console.error(err);
-        errBox.textContent = "Sign-in failed: " + (err.code || err.message);
+        if (err?.code === "auth/unauthorized-domain") {
+          console.warn("Firebase Auth unauthorized domain:", location.hostname);
+          showUnauthorizedDomain(errBox);
+        } else if (err?.code === "auth/popup-blocked") {
+          console.warn(err);
+          errBox.textContent = "Sign-in popup was blocked by your browser. Please allow popups for this site and try again.";
+        } else if (err?.code === "auth/popup-closed-by-user") {
+          errBox.textContent = "Sign-in cancelled. Tap Continue with Google to try again.";
+        } else {
+          console.error(err);
+          errBox.textContent = "Sign-in failed: " + (err.code || err.message);
+        }
         btn.disabled = false;
       }
     });

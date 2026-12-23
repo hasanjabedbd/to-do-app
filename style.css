@@ -537,7 +537,10 @@ button { cursor: pointer; border: 0; background: none; }
 .login__btn { width: 100%; padding: 13px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; transition: transform 0.15s var(--ease); }
 .login__btn:active { transform: scale(0.97); }
 .login__btn:disabled { opacity: 0.6; pointer-events: none; }
-.login__err { min-height: 1.4em; margin: 12px 0 0; color: var(--tag-urgent); font-size: 13px; }
+.login__err { min-height: 1.4em; margin: 12px 0 0; color: var(--tag-urgent); font-size: 13px; line-height: 1.45; }
+.login__domain { display: block; margin: 10px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); color: var(--text); font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; user-select: all; }
+.login__copy { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 500; }
+.login__copy:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------- 16. Drag to reorder ---------- */
 .drag { touch-action: none; cursor: grab; }

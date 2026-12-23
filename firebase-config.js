@@ -30,6 +30,15 @@
       }
    ========================================================================== */
 
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAnqeZaLWCLPXInk6Mix_7g3R44wR-BcBQ",
+  authDomain: "my-personal-apps-f4ad7.firebaseapp.com",
+  projectId: "my-personal-apps-f4ad7",
+  storageBucket: "my-personal-apps-f4ad7.firebasestorage.app",
+  messagingSenderId: "80797726651",
+  appId: "1:80797726651:web:2b9b271ffbba448947f69e",
+};
+
 async function loadFirebaseConfig() {
   try {
     const res = await fetch("/api/config");
@@ -41,17 +50,10 @@ async function loadFirebaseConfig() {
 }
 
 const remoteCfg = await loadFirebaseConfig();
-const firebaseConfig = remoteCfg?.config || {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
-};
+const firebaseConfig = remoteCfg?.config || DEFAULT_FIREBASE_CONFIG;
 
 // App Check (blocks other people from using your Firebase/Gemini quota).
-// Configured via RECAPTCHA_SITE_KEY on the server.
+// Optional: configured via RECAPTCHA_SITE_KEY on the server.
 const RECAPTCHA_SITE_KEY = remoteCfg?.recaptchaSiteKey || "";
 
 // All Firebase modules must use the same version. firebase-ai.js needs 11.x.
