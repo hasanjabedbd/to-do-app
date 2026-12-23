@@ -1,0 +1,15 @@
+{
+  "name": "stash-notes-todo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check app.js && node --check firebase-config.js && node --check ai.js",
+    "lint": "node --check server.js && node --check app.js && node --check firebase-config.js && node --check ai.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

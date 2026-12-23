@@ -1,0 +1,5 @@
+{
+  "name": "Stash – Notes & To-Do",
+  "description": "A clean, mobile-first notes and to-do list app with tags, search, dark mode, drag-and-drop reordering, and optional cloud sync.",
+  "requestFramePermissions": []
+}

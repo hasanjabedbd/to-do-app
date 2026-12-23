@@ -30,18 +30,29 @@
       }
    ========================================================================== */
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAnqeZaLWCLPXInk6Mix_7g3R44wR-BcBQ",
-  authDomain: "my-personal-apps-f4ad7.firebaseapp.com",
-  projectId: "my-personal-apps-f4ad7",
-  storageBucket: "my-personal-apps-f4ad7.firebasestorage.app",
-  messagingSenderId: "80797726651",
-  appId: "1:80797726651:web:2b9b271ffbba448947f69e",
+async function loadFirebaseConfig() {
+  try {
+    const res = await fetch("/api/config");
+    if (!res.ok) return { config: null, recaptchaSiteKey: "" };
+    return await res.json();
+  } catch {
+    return { config: null, recaptchaSiteKey: "" };
+  }
+}
+
+const remoteCfg = await loadFirebaseConfig();
+const firebaseConfig = remoteCfg?.config || {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
 };
 
 // App Check (blocks other people from using your Firebase/Gemini quota).
-// Paste your reCAPTCHA v3 SITE key here (the public one, not the secret).
-const RECAPTCHA_SITE_KEY = "YOUR_RECAPTCHA_SITE_KEY";
+// Configured via RECAPTCHA_SITE_KEY on the server.
+const RECAPTCHA_SITE_KEY = remoteCfg?.recaptchaSiteKey || "";
 
 // All Firebase modules must use the same version. firebase-ai.js needs 11.x.
 export const FIREBASE_VERSION = "11.10.0";
@@ -51,7 +62,8 @@ const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
 let firebaseApp = null;
 export const getFirebaseApp = () => firebaseApp;
 
-export const isConfigured = () => !firebaseConfig.apiKey.startsWith("YOUR_");
+export const isConfigured = () =>
+  Boolean(firebaseConfig.apiKey) && !firebaseConfig.apiKey.startsWith("YOUR_");
 
 /* ---------- Local store (default, no setup needed) ---------- */
 function createLocalStore() {
@@ -116,7 +128,7 @@ function createFirebaseStore() {
       firebaseApp = appMod.initializeApp(firebaseConfig);
 
       // App Check must start right after initializeApp, before anything else.
-      if (!RECAPTCHA_SITE_KEY.startsWith("YOUR_")) {
+      if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("YOUR_")) {
         // On your own computer, use a debug token (printed in the browser console).
         if (["localhost", "127.0.0.1"].includes(location.hostname)) {
           self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
